@@ -448,6 +448,13 @@ hr::after {
 	white-space: nowrap;
 }
 
+.veil-panel {
+	background: rgba(var(--paper-rgb), 0.76);
+	border: 1px solid var(--rule);
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-card);
+}
+
 /* Shared page header — a logbook section title */
 .page-head {
 	margin-bottom: 2rem;
