@@ -40,7 +40,9 @@
 
 .glass-head .meta {
 	font-family: var(--font-mono);
-	font-size: 0.78rem;
+	font-size: 0.8rem;
+	/* font-family: 'BlogFont', var(--font-mono); */
+	/* font-size: 1.15rem; */
 	letter-spacing: 0.04em;
 	color: rgb(var(--ink-soft));
 	white-space: nowrap;
