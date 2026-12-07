@@ -8,7 +8,7 @@ tags: [逆向, 教程]
 
 ## 0. TL; DR
 
-DeepSeek Harness 的更新机制简单来说就是：服务端在 `nightly.yml` 里写一个 `stagingPercentage`，客户端用 `%APPDATA%\@deepseek-ai\dsh-desktop\.updaterId` 里保存的 UUID，取**最后四个字节（最后八位）**当 `uint32`，除以 `0xffffffff` 得到一个在 0 到 1 之间的数，只有这个数小于 `stagingPercentage / 100` 时才认为检查到更新，然后去拉取。
+DeepSeek Harness 的更新机制简单来说就是：服务端在 `nightly.yml` 里写一个 `stagingPercentage`，客户端用 `%APPDATA%\@deepseek-ai\dsh-desktop\.updaterId` 里保存的 UUID，取**最后四个字节**（最后八位）当 `uint32`，除以 `0xffffffff` 得到一个在 0 到 1 之间的数，只有这个数小于 `stagingPercentage / 100` 时才认为检查到更新，然后去拉取。
 
 因此，直接去把这个文件的末八位改成小于等于 `0x19999999` 的值（例如 `00000000`）就行
 
