@@ -58,6 +58,24 @@ const friends = friendData
 			.info-card {
 				margin-top: 2.5rem;
 			}
+			.apply-card {
+				margin-top: 2.5rem;
+			}
+			.apply-card ol {
+				margin: 0;
+				padding-left: 1.4em;
+			}
+			.apply-card li {
+				margin: 0.55em 0;
+				padding-left: 0.2em;
+			}
+			.apply-card li::marker {
+				color: var(--brass);
+				font-family: var(--font-mono);
+			}
+			.apply-card strong {
+				color: rgb(var(--ink));
+			}
 			.info-card pre {
 				margin: 0;
 			}
@@ -111,6 +129,33 @@ const friends = friendData
 					items.forEach((item) => grid.appendChild(item));
 				}
 			</script>
+
+			<section class="glass-card apply-card">
+				<div class="glass-head">
+					<h2>申请须知及条件</h2>
+					<span class="meta">Application</span>
+				</div>
+				<div class="glass-body">
+					<ol>
+						<li>建议您先行主动添加我的友链。如您在我添加友链<strong>半个自然月</strong>后仍然未添加我的友链，我将会<strong>进行回撤</strong>。</li>
+						<li>先行添加我的友链<strong>不意味着我一定会添加</strong>您的友链。</li>
+						<li><strong>优先处理 GitHub 直接发布的友链申请 Issue</strong>，评论区不常看。</li>
+						<li>您的站点应该能够在<strong>提供服务的地区稳定访问</strong>。</li>
+						<li>我站将不定时清理<strong>不可达或质量低下</strong>的网站，恕不另行通知。</li>
+						<li>不接受<strong>纯 AI slop 的低质量卡顿网站</strong>。</li>
+					</ol>
+					<hr />
+					<ol>
+						<li>贵站不得有<strong>诱导性、侵入性内容及广告</strong>。</li>
+						<li>贵站若在特定地区提供访问，需要<strong>遵守相关法律法规</strong>。</li>
+						<li>贵站需要<strong>支持 HTTPS</strong>。</li>
+						<li>贵站使用域名<strong>不可为免费域名</strong>。</li>
+						<li>贵站若为博客性质站点，原创文章数量需要<strong>大于 10 篇</strong>且建立时间<strong>大于三个月</strong>。</li>
+						<li><strong>不接受奇奇怪怪的网站和营销号网站</strong>（如资源站、商务性质网站）。</li>
+						<li>原则上申请者须<strong>与我认识且有过交流</strong>，<i>至少不能是陌生人</i>。</li>
+					</ol>
+				</div>
+			</section>
 
 			<section class="glass-card info-card">
 				<div class="glass-head">
