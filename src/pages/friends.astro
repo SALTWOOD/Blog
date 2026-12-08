@@ -61,7 +61,8 @@ const friends = friendData
 			.apply-card {
 				margin-top: 2.5rem;
 			}
-			.apply-card ol {
+			.apply-card ol,
+			.apply-card ul {
 				margin: 0;
 				padding-left: 1.4em;
 			}
@@ -78,13 +79,6 @@ const friends = friendData
 			}
 			.info-card pre {
 				margin: 0;
-			}
-			.note {
-				margin: 1.5rem 0 0;
-				padding-top: 1.25rem;
-				border-top: 1px solid var(--rule);
-				color: rgb(var(--ink-soft));
-				font-size: 0.92rem;
 			}
 			.comments-panel {
 				margin-top: 2.5rem;
@@ -133,7 +127,7 @@ const friends = friendData
 			<section class="glass-card apply-card">
 				<div class="glass-head">
 					<h2>申请须知及条件</h2>
-					<span class="meta">Application</span>
+					<span class="meta">Conditions</span>
 				</div>
 				<div class="glass-body">
 					<ol>
@@ -157,6 +151,20 @@ const friends = friendData
 				</div>
 			</section>
 
+			<section class="glass-card apply-card method-card">
+				<div class="glass-head">
+					<h2>申请方式</h2>
+					<span class="meta">Methods</span>
+				</div>
+				<div class="glass-body">
+					<p>您可以通过以下任意一种方式与我交换友链：</p>
+					<ul>
+						<li><strong>通过 <a href="https://github.com/SALTWOOD/Blog">GitHub</a> 发起申请</strong>（推荐）</li>
+						<li><strong>在本页评论区留言</strong></li>
+					</ul>
+				</div>
+			</section>
+
 			<section class="glass-card info-card">
 				<div class="glass-head">
 					<h2>我的信息</h2>
@@ -170,7 +178,6 @@ const friends = friendData
   "owner": "SALTWOOD",
   "color": "#d9a441"
 {'}'}</code></pre>
-				<p class="note">添加友链，请在下方留言或访问<a href="https://github.com/SALTWOOD/Blog">此处</a>。</p>
 			</section>
 
 			<div class="comments-panel veil-panel">
