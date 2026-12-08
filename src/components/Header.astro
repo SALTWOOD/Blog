@@ -37,7 +37,9 @@ const isActive = (href: string) => isNavActive(pathname, href);
 				<span class="sr-only">GitHub</span>
 				<Icon name="github" width={32} height={32} />
 			</a>
+			<div class="account-slot" id="comment-now-currnet-user"></div>
 		</div>
+		<div class="mobile-account" data-comment-now-user data-compact></div>
 		<button
 			id="menu-toggle"
 			class="menu-toggle"
@@ -167,6 +169,15 @@ const isActive = (href: string) => isNavActive(pathname, href);
 	.toggle-slot {
 		display: contents;
 	}
+	/* Comment Now account menu (rendered into these slots by comment.js). */
+	.account-slot {
+		display: inline-flex;
+		align-items: center;
+	}
+	.mobile-account {
+		display: none;
+		align-items: center;
+	}
 	/* Hamburger button — hidden on desktop, shown on mobile. */
 	.menu-toggle {
 		display: none;
@@ -194,6 +205,9 @@ const isActive = (href: string) => isNavActive(pathname, href);
 		.internal-links,
 		.social-links {
 			display: none;
+		}
+		.mobile-account {
+			display: inline-flex;
 		}
 		.menu-toggle {
 			display: flex;

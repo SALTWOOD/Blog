@@ -5,6 +5,7 @@ import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/og-default.png';
 import { ANALYTICS, BACKGROUND_IMAGE_DARK, BACKGROUND_IMAGE_LIGHT, SITE_AUTHOR, SITE_TITLE } from '../config/site';
+import { COMMENT_NOW_SCRIPT, COMMENT_NOW_SITE_ID } from '../config/comments';
 import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 import UmamiPV from './UmamiPV.astro';
@@ -113,6 +114,10 @@ const umamiEnabled = umami.enabled && !!umami.src && !!umami.websiteId;
      background is a static global <style>, so it persists too. -->
 <ClientRouter />
 <CipherEgg />
+
+<!-- Comment Now (comments + header account menu). Loaded once on every page;
+     the widget finds its own containers when they exist. -->
+<script is:inline defer src={COMMENT_NOW_SCRIPT} data-site-id={COMMENT_NOW_SITE_ID}></script>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

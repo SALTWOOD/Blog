@@ -1,11 +1,5 @@
----
-const COMMENT_SCRIPT = 'https://comments.ski.ink/comment.js';
-const COMMENT_SITE_ID = 'e9ae98c1-3aed-4144-9407-fd18aec0bfae';
----
-
 <section class="comments" data-pagefind-ignore>
 	<div id="comment-now-section"></div>
-	<script is:inline defer src={COMMENT_SCRIPT} data-site-id={COMMENT_SITE_ID} data-astro-rerun></script>
 	<script is:inline>
 		if (!window.__commentThemeBridge) {
 			window.__commentThemeBridge = true;
