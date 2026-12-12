@@ -1,0 +1,724 @@
+---
+// AI 写的依托，能跑，好看就行
+
+import type { ImageMetadata } from 'astro';
+import FriendCard from './FriendCard.astro';
+
+interface Props {
+	friends: Array<{ slug: string; name: string; url: string; desc: string; avatar?: ImageMetadata }>;
+}
+
+const { friends } = Astro.props;
+---
+
+<div class="friends-wall" data-friends-wall>
+	<div class="fw-stage">
+		<div class="fw-area">
+			<div class="fw-board" aria-label="友链">
+				{friends.map((f) => (
+					<FriendCard {...f} />
+				))}
+			</div>
+		</div>
+	</div>
+</div>
+
+<style is:global>
+	.friends-wall {
+		width: 100vw;
+		margin-left: calc(50% - 50vw);
+		margin-right: calc(50% - 50vw);
+		margin-top: 2.75rem;
+		margin-bottom: 2.75rem;
+	}
+	.friends-wall .fw-stage {
+		position: relative;
+		overflow: hidden;
+	}
+	.friends-wall .fw-area {
+		position: relative;
+		margin: 0 auto;
+	}
+	.friends-wall 	.fw-board {
+		--fw-th: 124px;
+		--fw-gap-y: 22px;
+		--fw-gap-x: 16px;
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 100%;
+		transform: translate(-50%, -50%) rotate(-10deg) scale(var(--fw-k, 1));
+		transform-origin: 50% 50%;
+	}
+	.friends-wall .fw-board.flat {
+		transform: translate(-50%, -50%);
+	}
+
+	.friends-wall .fw-board:not(.js) .friend-card {
+		margin-bottom: 1rem;
+	}
+
+	.friends-wall .fw-board.js .friend-card {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: var(--fw-w);
+		height: var(--fw-th);
+		opacity: 0;
+		z-index: var(--fw-z, 10);
+		transform:
+			translate3d(
+				calc(var(--fw-x, 0px) + var(--fw-ox, 0px) + var(--fw-sx, 0px)),
+				calc(var(--fw-y, 0px) + var(--fw-sy, 0px)),
+				0
+			)
+			scale(var(--fw-sc, 1));
+		will-change: transform;
+		box-shadow: 0 1px 0 rgba(var(--ink), 0.04), 0 10px 30px rgba(18, 84, 107, 0.1);
+		transition:
+			transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+			opacity 0.3s linear,
+			box-shadow 0.2s ease,
+			border-color 0.2s ease;
+	}
+	.friends-wall .fw-board.settled .friend-card {
+		transition:
+			transform 0.5s cubic-bezier(0.34, 1.28, 0.5, 1),
+			opacity 0.3s linear,
+			box-shadow 0.2s ease,
+			border-color 0.2s ease;
+	}
+	.friends-wall .fw-board.js .friend-card.lift {
+		border-left-color: var(--brass);
+		box-shadow:
+			0 1px 0 rgba(var(--ink), 0.04),
+			0 12px 34px rgba(18, 84, 107, 0.14),
+			0 22px 44px -18px rgba(var(--ink), 0.38);
+	}
+
+	.friends-wall .fw-board.js .friend-card {
+		padding: 1.15rem 1.3rem;
+		gap: 1.05rem;
+	}
+	.friends-wall .fw-board.js .friend-card :global(img) {
+		width: 64px;
+		height: 64px;
+	}
+	.friends-wall .fw-board.js .friend-card .name {
+		font-size: 1.25rem;
+	}
+	.friends-wall .fw-board.js .friend-card .desc {
+		font-size: 0.98rem;
+		-webkit-line-clamp: 2;
+	}
+	.friends-wall .fw-board.js .friend-card .name,
+	.friends-wall .fw-board.js .friend-card .desc {
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
+	.friends-wall .fw-board.measure .friend-card {
+		position: relative;
+		display: inline-flex;
+		width: max-content;
+		visibility: hidden;
+		margin-right: 48px;
+		transform: none;
+		opacity: 1;
+	}
+	.friends-wall .fw-board.measure .desc {
+		display: block;
+		white-space: nowrap;
+		overflow: visible;
+		-webkit-line-clamp: unset;
+	}
+
+	.friends-wall .fw-ghost {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: var(--fw-gw);
+		height: var(--fw-gh);
+		border-radius: var(--r-md);
+		border: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+		border-left: 3px solid transparent;
+		background: color-mix(in srgb, var(--paper-raised) 82%, transparent);
+		box-shadow: 0 10px 26px -16px rgba(var(--ink), 0.25);
+		transform: translate3d(var(--fw-gx), var(--fw-gy), 0);
+		opacity: 0;
+		transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+		pointer-events: none;
+		z-index: 1;
+	}
+	.friends-wall .fw-ghost::after {
+		content: '';
+		position: absolute;
+		left: 18px;
+		top: 50%;
+		width: 44px;
+		height: 44px;
+		margin-top: -22px;
+		border-radius: 50%;
+		background: rgba(var(--ink), 0.07);
+	}
+	.friends-wall .fw-ghost::before {
+		content: '';
+		position: absolute;
+		left: 74px;
+		top: 50%;
+		width: 40%;
+		height: 9px;
+		margin-top: -16px;
+		border-radius: 999px;
+		background: rgba(var(--ink), 0.06);
+		box-shadow: 0 17px 0 rgba(var(--ink), 0.05);
+	}
+	.friends-wall .fw-board.on .fw-ghost {
+		opacity: 1;
+	}
+
+	@media (max-width: 1023px) {
+		.friends-wall {
+			width: auto;
+			margin-left: 0;
+			margin-right: 0;
+		}
+		.friends-wall .fw-stage {
+			overflow: visible;
+			height: auto !important;
+		}
+		.friends-wall .fw-area {
+			height: auto !important;
+		}
+		.friends-wall .fw-board {
+			position: static;
+			transform: none !important;
+			width: auto !important;
+			height: auto !important;
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+			gap: 1.25rem;
+		}
+		.friends-wall .fw-board .friend-card {
+			position: static !important;
+			width: auto !important;
+			margin: 0 !important;
+			opacity: 1 !important;
+			transform: none !important;
+		}
+		.friends-wall .fw-ghost {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.friends-wall .fw-board.js .friend-card {
+			transition: opacity 0.4s linear !important;
+		}
+	}
+</style>
+
+<script>
+	const TILT_RAD = (-10 * Math.PI) / 180;
+	const FW_MAX = 384;
+
+	const rnd = (i: number, s: number) => {
+		const x = Math.sin((i + 1) * 127.1 + s * 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	const cssPx = (el: Element, name: string) => {
+		const v = parseFloat(getComputedStyle(el).getPropertyValue(name));
+		return Number.isFinite(v) ? v : 0;
+	};
+
+	function initWall(root: HTMLElement) {
+		const stage = root.querySelector<HTMLElement>('.fw-stage');
+		const board = root.querySelector<HTMLElement>('.fw-board');
+		const area = root.querySelector<HTMLElement>('.fw-area');
+		if (!stage || !board) return;
+		const tileEls = [...board.querySelectorAll<HTMLElement>(':scope > .friend-card')];
+		if (!tileEls.length) return;
+
+		board.classList.add('js');
+
+		for (let i = tileEls.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[tileEls[i], tileEls[j]] = [tileEls[j], tileEls[i]];
+		}
+		tileEls.forEach((el) => board.appendChild(el));
+
+		const cards = tileEls.map((el, i) => ({ el, i, w: 0, span: 1, x: 0, row: 0 }));
+		const geo: ({ x: number; y: number; w: number; h: number; row: number } | undefined)[] = [];
+		const state = { k: 1, Wb: 0, cy: 0, narrow: false };
+		let played = false;
+		let observer: IntersectionObserver | undefined;
+		let timers: number[] = [];
+
+		function measure(Bw: number) {
+			const maxW = Math.min(Bw * 0.62, FW_MAX);
+			const minW = Math.min(240, Bw);
+
+			board!.style.width = `${Bw}px`;
+			board!.classList.add('measure');
+			const nat = cards.map((c) => c.el.offsetWidth);
+			board!.classList.remove('measure');
+
+			cards.forEach((c, i) => {
+				c.span = 1;
+				c.w = Math.round(Math.max(minW, Math.min(maxW, nat[i])));
+			});
+		}
+
+		function buildRows(R: number, rowSpan: number, shear: number, gap: number, pitch: number) {
+			const mkRow = (i: number) => {
+				const start = Math.round(i * shear) + Math.round((rnd(i, 41) - 0.5) * 36);
+				const end = start + Math.round(rowSpan) - Math.round((rnd(i, 42) - 0.5) * 36);
+				return { i, o: start, e: end, limit: start, tiles: [], g: gap, end, free: 0 };
+			};
+			const rows = [];
+			for (let i = 0; i < R; i++) rows.push(mkRow(i));
+
+			const q = cards
+				.map((c) => ({ ref: c, w: c.w, span: 1, x: 0, row: 0 }))
+				.sort((a, b) => b.w - a.w);
+
+			const capBudget = Math.round(rowSpan * 0.42);
+			const capRow = mkRow(-1);
+			let capCur = capRow.o;
+			while (capRow.tiles.length < 2 && q.length) {
+				const t = q[q.length - 1];
+				if (capCur + t.w > capRow.o + capBudget) break;
+				t.x = capCur;
+				t.row = -1;
+				capRow.tiles.push(t);
+				q.pop();
+				capCur += t.w + gap;
+			}
+			if (capRow.tiles.length) {
+				const n = capRow.tiles.length;
+				const natSum = capRow.tiles.reduce((a, x) => a + x.w, 0);
+				const s = Math.max(0.85, Math.min(1.2, (capBudget - (n - 1) * gap) / natSum, FW_MAX / Math.max(...capRow.tiles.map((x) => x.w))));
+				capRow.tiles.forEach((x) => (x.w = Math.round(x.w * s)));
+				rows.unshift(capRow);
+			}
+
+			for (const t of q) {
+				let home;
+				for (const row of rows) {
+					if (row.i < 0) continue;
+					const last = row.tiles.length ? row.tiles[row.tiles.length - 1] : null;
+					const cur = last ? last.x + last.w + gap : row.o;
+					if (cur + t.w <= row.e) {
+						t.x = cur;
+						t.row = row.i;
+						row.tiles.push(t);
+						home = row;
+						break;
+					}
+				}
+				if (!home) {
+					const i = rows.reduce((m, r) => Math.max(m, r.i), -2) + 1;
+					const row = mkRow(i);
+					t.x = row.o;
+					t.row = i;
+					row.tiles.push(t);
+					rows.push(row);
+				}
+			}
+
+		let scaleSum = 0;
+		let scaleN = 0;
+		rows.forEach((row) => {
+			const t = row.tiles;
+			if (!t.length || row.i < 0) return;
+			const natSum = t.reduce((a, x) => a + x.w, 0);
+			const avail = row.e - row.o - (t.length - 1) * gap;
+			const s = Math.max(0.82, Math.min(1.32, avail / natSum, FW_MAX / Math.max(...t.map((x) => x.w))));
+			t.forEach((x) => (x.w = Math.round(x.w * s)));
+			const spare = avail - t.reduce((a, x) => a + x.w, 0);
+			if (spare > 0 && t.length > 1) row.g = Math.min(gap * 2.5, gap + spare / (t.length - 1));
+			scaleSum += s;
+			scaleN++;
+		});
+			return { rows, avgScale: scaleN ? scaleSum / scaleN : 1, dev: rows.reduce((a, r) => { if (r.i < 0 || !r.tiles.length) return a; const t = r.tiles; const natSum = t.reduce((aa, x) => aa + x.w, 0); const avail = r.e - r.o - (t.length - 1) * gap; return a + Math.abs(avail / natSum - 1); }, 0) };
+		}
+
+		function placeRows(rows, gap: number) {
+			rows.forEach((row) => {
+				let x = row.o;
+				row.tiles.forEach((t) => {
+					if (t.row !== row.i) {
+						x = Math.max(x, t.x + t.w + gap);
+						return;
+					}
+					t.x = x;
+					x += t.w + gap;
+				});
+				row.end = row.tiles.length ? x - gap : row.o;
+			});
+		}
+
+		function fillGhosts(rows, Wb: number, totalH: number, minX: number, pitch: number, th: number, minRow: number) {
+			board.querySelectorAll('.fw-ghost').forEach((el) => el.remove());
+
+			const k = state.k;
+			const sin = Math.sin(TILT_RAD);
+			const cos = Math.cos(TILT_RAD);
+			const vw = stage.clientWidth;
+			const edgeX = (yb: number) => Wb / 2 + ((0 - vw / 2) / k + (yb - totalH / 2) * sin) / cos;
+			const edgeR = (yb: number) => Wb / 2 + ((vw / 2) / k + (yb - totalH / 2) * sin) / cos;
+			const limTop = (y: number) => Wb / 2 + (-state.cy - cos * (y - totalH / 2)) / sin;
+
+			const addGhost = (gx: number, gy: number, gw: number, gh: number) => {
+				const g = document.createElement('div');
+				g.className = 'fw-ghost';
+				g.setAttribute('aria-hidden', 'true');
+				g.style.setProperty('--fw-gw', `${Math.round(gw)}px`);
+				g.style.setProperty('--fw-gh', `${Math.round(gh)}px`);
+				g.style.setProperty('--fw-gx', `${Math.round(gx)}px`);
+				g.style.setProperty('--fw-gy', `${Math.round(gy)}px`);
+				board.appendChild(g);
+			};
+
+			rows.forEach((row) => {
+				if (!row.tiles.length) return;
+				const yb = (row.i - minRow) * pitch + th / 2;
+				const ex = edgeX(yb);
+				const start = Math.min(...row.tiles.map((t) => t.x)) - minX;
+				if (start - ex < 10) return;
+				const right = start - 6 - Math.round(rnd(row.i, 53) * 24);
+				const vis = Math.max(0, right - ex);
+				const gw = Math.max(200 + rnd(row.i, 51) * 80, vis + 70);
+				addGhost(right - gw, (row.i - minRow) * pitch, gw, th);
+			});
+
+			const capRow = rows.find((r) => r.i === minRow);
+			if (capRow && capRow.tiles.length) {
+				const capEnd = Math.max(...capRow.tiles.map((t) => t.x + t.w)) - minX;
+				const right = edgeR(th / 2) - 30;
+				let cur = capEnd + 12;
+				let n = 0;
+				while (n < 3 && cur < right - 170) {
+					const gw = Math.min(right - cur, 260 + rnd(900 + n, 61) * 220);
+					if (gw < 150) break;
+					addGhost(cur, 0, gw, th);
+					cur += gw + 14;
+					n++;
+				}
+			}
+
+			for (let g = 1; g <= 1; g++) {
+				const gy = -g * pitch;
+				const lim = limTop(gy + th) - 12;
+				const left = Math.max(edgeX(gy + th / 2) + 6, 0);
+				if (lim - left < 170) break;
+				let cur = left;
+				let n = 0;
+				while (n < 3 && cur < lim - 180) {
+					const gw = Math.min(lim - cur, 260 + rnd(700 + g * 10 + n, 62) * 220);
+					if (gw < 150) break;
+					addGhost(cur, gy, gw, th);
+					cur += gw + 14;
+					n++;
+				}
+				if (!n) break;
+			}
+		}
+
+		function layout() {
+			const vw = stage.clientWidth;
+			if (!vw) return;
+			if (vw < 1024) {
+				state.narrow = true;
+				board.classList.remove('js');
+				board.classList.add('flat');
+				board.querySelectorAll('.fw-ghost').forEach((el) => el.remove());
+				board.removeAttribute('style');
+				stage.style.height = '';
+				area.style.height = '';
+				cards.forEach((c) => {
+					c.el.removeAttribute('style');
+					c.el.classList.remove('lift');
+				});
+				resetHover();
+				return;
+			}
+			state.narrow = false;
+			board.classList.remove('flat');
+			board.classList.add('js');
+			const th = cssPx(board, '--fw-th') || 104;
+			const gapY = cssPx(board, '--fw-gap-y') || 22;
+			const gapX = cssPx(board, '--fw-gap-x') || 16;
+			const pitch = th + gapY;
+
+			measure(Math.min(vw * 1.1, 1600));
+
+			const finishRows = (rs) => {
+				rs.forEach((r) => placeRows([r], r.g || gapX));
+				rs.forEach((r) => {
+					const over = r.end - r.e;
+					if (over > 1) {
+						const lastTile = [...r.tiles].reverse().find((t) => t.row === r.i && t.span === 1);
+						if (lastTile) lastTile.w = Math.max(180, lastTile.w - over);
+						placeRows([r], r.g || gapX);
+					}
+				});
+				let lo = Infinity;
+				let hi = -Infinity;
+				const seen = new Set();
+				rs.forEach((row) =>
+					row.tiles.forEach((t) => {
+						if (seen.has(t)) return;
+						seen.add(t);
+						lo = Math.min(lo, t.x);
+						hi = Math.max(hi, t.x + t.w);
+					}),
+				);
+				if (!Number.isFinite(lo)) {
+					lo = 0;
+					hi = 0;
+				}
+				return { lo, hi };
+			};
+
+		let rows;
+		{
+			const cosA = Math.cos(TILT_RAD);
+			const EDGE_MARGIN = 96;
+			const rowSpan = (vw - EDGE_MARGIN * 2) / cosA;
+			const shear = Math.tan(TILT_RAD) * pitch;
+
+			const totalNat = cards.reduce((a, c) => a + c.w, 0);
+			const R0 = Math.max(4, Math.min(14, Math.round(totalNat / (rowSpan - 4 * gapX))));
+			let best = null as null | { rows: any[]; dev: number };
+			for (const R of [R0 - 1, R0, R0 + 1]) {
+				const b = buildRows(R, rowSpan, shear, gapX, pitch);
+				if (!best || b.dev < best.dev) best = b;
+			}
+			rows = best ? best.rows : [];
+			state.k = 1;
+		}
+
+		const { lo: minX0, hi: maxX0 } = finishRows(rows);
+		const minX = minX0;
+		const maxX = maxX0;
+
+			const placed = new Map();
+			rows.forEach((row) => {
+				row.tiles.forEach((t, ci) => {
+					if (!placed.has(t)) placed.set(t, { row: row.i, z: 10 + row.i * 4 + ci });
+				});
+			});
+
+			const minRow = rows.length ? Math.min(...rows.map((r) => r.i)) : 0;
+			let usedRows = 1;
+			placed.forEach((at, t) => {
+				at.h = t.span * th + (t.span - 1) * gapY;
+				at.y = (at.row - minRow) * pitch;
+				usedRows = Math.max(usedRows, at.row + t.span);
+			});
+		const totalH = (usedRows - 1 - minRow) * pitch + th;
+		const Wb = maxX - minX;
+
+			geo.length = 0;
+			placed.forEach((at, t) => {
+				const c = t.ref;
+				const x = t.x - minX;
+				c.el.classList.toggle('tall', t.span > 1);
+				c.el.dataset.span = String(t.span);
+				c.el.style.setProperty('--fw-w', `${t.w}px`);
+				c.el.style.setProperty('--fw-x', `${x.toFixed(1)}px`);
+				c.el.style.setProperty('--fw-y', `${at.y.toFixed(1)}px`);
+				c.el.style.setProperty('--fw-z', String(at.z));
+				geo[c.i] = {
+					x: x + t.w / 2 - Wb / 2,
+					y: at.y + at.h / 2 - totalH / 2,
+					w: t.w,
+					h: at.h,
+					row: at.row,
+				};
+			});
+
+			{
+				const sinT = Math.sin(TILT_RAD);
+				const cosT = Math.cos(TILT_RAD);
+				let fMin = Infinity;
+				let fMax = -Infinity;
+				placed.forEach((at, t) => {
+					const x0 = t.x - minX;
+					for (const X of [x0, x0 + t.w]) {
+						const sx = sinT * (X - Wb / 2);
+						for (const Y of [at.y, at.y + at.h]) {
+							const f = sx + cosT * (Y - totalH / 2);
+							if (f < fMin) fMin = f;
+							if (f > fMax) fMax = f;
+						}
+					}
+				});
+				const pad = 12;
+				state.k = 1;
+				state.Wb = Wb;
+				state.cy = pad - fMin;
+				stage.style.height = `${Math.round(Math.max(fMax - fMin + pad * 2, 420))}px`;
+			}
+			area.style.height = stage.style.height;
+			board.style.width = `${Wb}px`;
+			board.style.height = `${totalH}px`;
+			board.style.top = `${state.cy.toFixed(1)}px`;
+			board.style.setProperty('--fw-k', state.k.toFixed(4));
+
+			fillGhosts(rows, Wb, totalH, minX, pitch, th, minRow);
+		}
+
+		function play() {
+			if (state.narrow) return;
+			played = true;
+			board.classList.remove('settled', 'on');
+			timers.forEach(clearTimeout);
+			timers = [];
+
+			const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const reach = stage.clientWidth / (2 * state.k) + 80;
+
+			cards.forEach((c, i) => {
+				const g = geo[i];
+				if (!g) return;
+				const el = c.el;
+				const dir = g.x < 0 ? -1 : 1;
+
+				el.style.transition = 'none';
+				el.style.setProperty('--fw-sx', '0px');
+				el.style.setProperty('--fw-sy', '0px');
+				el.style.setProperty('--fw-sc', '0.92');
+				el.style.setProperty('--fw-ox', `${dir * (reach + Math.abs(g.x) + g.w)}px`);
+				el.style.opacity = '0';
+
+				const rank = Math.abs(g.x) / (state.Wb / 2 || 1);
+				const delay = reduce ? 0 : 60 + g.row * 80 + rank * 300 + rnd(i, 9) * 80;
+
+				timers.push(
+					window.setTimeout(() => {
+						el.style.transition = '';
+						el.style.setProperty('--fw-ox', '0px');
+						el.style.setProperty('--fw-sc', '1');
+						el.style.opacity = '1';
+					}, delay),
+				);
+			});
+
+			timers.push(window.setTimeout(() => board.classList.add('on'), reduce ? 0 : 360));
+			timers.push(window.setTimeout(() => board.classList.add('settled'), reduce ? 50 : 1700));
+		}
+
+		let hovered = -1;
+
+		function unpush() {
+			cards.forEach((c) => {
+				c.el.style.setProperty('--fw-sx', '0px');
+				c.el.style.setProperty('--fw-sy', '0px');
+			});
+		}
+		function resetHover() {
+			unpush();
+			hovered = -1;
+			cards.forEach((c) => {
+				c.el.style.setProperty('--fw-sc', '1');
+				c.el.classList.remove('lift');
+				c.el.style.zIndex = '';
+			});
+		}
+		function push(idx: number) {
+			const base = geo[idx];
+			if (!base) return;
+			const R = 460;
+			cards.forEach((c, i) => {
+				if (i === idx) return;
+				const g = geo[i];
+				if (!g) return;
+				const dx = g.x - base.x;
+				const dy = g.y - base.y;
+				const dist = Math.hypot(dx, dy) || 1;
+				const fall = Math.max(0, 1 - dist / R) ** 1.6;
+				const amount = fall * 30;
+				c.el.style.setProperty('--fw-sx', `${((dx / dist) * amount).toFixed(2)}px`);
+				c.el.style.setProperty('--fw-sy', `${((dy / dist) * amount * 0.8).toFixed(2)}px`);
+			});
+		}
+
+		cards.forEach((c, i) => {
+			c.el.addEventListener('pointerenter', () => {
+				if (hovered === i) return;
+				resetHover();
+				hovered = i;
+				c.el.style.setProperty('--fw-sc', '1.06');
+				c.el.classList.add('lift');
+				c.el.style.zIndex = '900';
+				push(i);
+			});
+			c.el.addEventListener('pointerleave', resetHover);
+		});
+
+		layout();
+
+		observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					play();
+					observer?.disconnect();
+					observer = undefined;
+				}
+			},
+			{ threshold: 0.12 },
+		);
+		observer.observe(root);
+
+		document.fonts?.ready.then(() => {
+			layout();
+		});
+
+		let rt = 0;
+		const onResize = () => {
+			clearTimeout(rt);
+			rt = window.setTimeout(() => {
+				const wasNarrow = state.narrow;
+				resetHover();
+				layout();
+				if (!state.narrow && (played || wasNarrow)) play();
+			}, 220);
+		};
+		window.addEventListener('resize', onResize);
+
+		return () => {
+			observer?.disconnect();
+			timers.forEach(clearTimeout);
+			clearTimeout(rt);
+			window.removeEventListener('resize', onResize);
+		};
+	}
+
+	const active = new Set<() => void>();
+	let lastInit = 0;
+
+	function initAll() {
+		teardown();
+		document.querySelectorAll<HTMLElement>('[data-friends-wall]').forEach((root) => {
+			const d = initWall(root);
+			if (d) active.add(d);
+		});
+	}
+	function initAllOnce() {
+		const now = performance.now();
+		if (now - lastInit < 200) return;
+		lastInit = now;
+		initAll();
+	}
+	function teardown() {
+		active.forEach((d) => d());
+		active.clear();
+	}
+
+	if (document.readyState !== 'loading') initAllOnce();
+	document.addEventListener('astro:page-load', initAllOnce);
+	document.addEventListener('astro:before-swap', teardown);
+</script>

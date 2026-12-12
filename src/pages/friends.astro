@@ -5,7 +5,7 @@ import { SITE_TITLE } from '../config/site';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import FriendCard from '../components/FriendCard.astro';
+import FriendsWall from '../components/FriendsWall.astro';
 import Comments from '../components/Comments.astro';
 import '../styles/glass.css';
 
@@ -104,25 +104,7 @@ const friends = friendData
 				<h1>友链</h1>
 				<p class="lede">同志！伏特加！</p>
 			</header>
-			<ul class="friends-grid">
-				{friends.map((f) => (
-					<li>
-						<FriendCard {...f} />
-					</li>
-				))}
-			</ul>
-			<script is:inline data-astro-rerun>
-				// 每次刷新都随机打乱友链顺序
-				const grid = document.querySelector('.friends-grid');
-				if (grid) {
-					const items = Array.from(grid.children);
-					for (let i = items.length - 1; i > 0; i--) {
-						const j = Math.floor(Math.random() * (i + 1));
-						[items[i], items[j]] = [items[j], items[i]];
-					}
-					items.forEach((item) => grid.appendChild(item));
-				}
-			</script>
+		<FriendsWall friends={friends} />
 
 			<section class="glass-card apply-card">
 				<div class="glass-head">
