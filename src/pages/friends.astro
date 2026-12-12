@@ -37,57 +37,30 @@ const friends = friendData
 <html lang="zh-CN">
 	<head>
 		<BaseHead title={`友链 - ${SITE_TITLE}`} description="Friend links" />
-		<script is:inline>
-			// 在 <head> 就打标记：宽屏下先藏一下，等排好版再显示，避免闪一下再跳
-			document.documentElement.classList.add('fw-js');
-		</script>
 		<style>
-			main.friends-page {
-				width: min(calc(100% - 2em), 1360px);
-				max-width: none;
+			main {
+				width: 1100px;
+				max-width: calc(100% - 2em);
 				margin: auto;
 				padding: 3em 1em;
 			}
-
-			/* ---------- 版式：宽屏左友链 / 右正文，窄屏上下堆叠 ---------- */
-			.friends-wall {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr);
-				row-gap: 2.5rem;
-			}
-
 			.friends-grid {
 				list-style: none;
 				margin: 0;
 				padding: 0;
 				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-				gap: 1rem;
-				align-content: start;
+				grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+				gap: 1.25rem;
 			}
-
 			.friends-grid li {
 				margin: 0;
-				min-width: 0;
-				display: flex;
 			}
-			.friends-grid li :global(.friend-card) {
-				flex: 1 1 auto;
-				min-width: 0;
+			.info-card {
+				margin-top: 2.5rem;
 			}
-			.friends-grid :global(.friend-card .text) {
-				min-width: 0;
+			.apply-card {
+				margin-top: 2.5rem;
 			}
-
-			/* 宽屏右侧：正文在上，塞不进左栏的友链堆在正文下面 */
-			.fw-right {
-				min-width: 0;
-			}
-			.fw-rest[hidden] {
-				display: none;
-			}
-
-			/* ---------- 正文卡片 ---------- */
 			.apply-card ol,
 			.apply-card ul {
 				margin: 0;
@@ -103,12 +76,6 @@ const friends = friendData
 			}
 			.apply-card strong {
 				color: rgb(var(--ink));
-			}
-			.method-card {
-				margin-top: 2.5rem;
-			}
-			.info-card {
-				margin-top: 2.5rem;
 			}
 			.info-card pre {
 				margin: 0;
@@ -127,208 +94,96 @@ const friends = friendData
 					padding: 1.25em;
 				}
 			}
-
-			/* ---------- 宽屏：对半分，左友链两列，右正文 ---------- */
-			@media (min-width: 1060px) {
-				html.fw-js:not(.fw-ready) .friends-wall {
-					visibility: hidden;
-				}
-				.friends-wall[data-fw-split] {
-					grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-					column-gap: 2.5rem;
-					row-gap: 1.25rem;
-					align-items: start;
-				}
-				.friends-wall[data-fw-split] [data-fw-left] {
-					grid-area: 1 / 1;
-					grid-template-columns: repeat(2, minmax(0, 1fr));
-				}
-				.friends-wall[data-fw-split] .fw-right {
-					grid-area: 1 / 2;
-				}
-				/* 左栏塞不下的友链横着堆在下面，占满整个宽度 */
-				.friends-wall[data-fw-split] .fw-rest {
-					grid-area: 2 / 1 / 3 / -1;
-					grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-				}
-			}
 		</style>
 	</head>
 	<body>
 		<Header />
-		<main class="friends-page" data-friends-page>
+		<main>
 			<header class="page-head">
 				<span class="eyebrow">Friends</span>
 				<h1>友链</h1>
 				<p class="lede">同志！伏特加！</p>
 			</header>
+			<ul class="friends-grid">
+				{friends.map((f) => (
+					<li>
+						<FriendCard {...f} />
+					</li>
+				))}
+			</ul>
+			<script is:inline data-astro-rerun>
+				// 每次刷新都随机打乱友链顺序
+				const grid = document.querySelector('.friends-grid');
+				if (grid) {
+					const items = Array.from(grid.children);
+					for (let i = items.length - 1; i > 0; i--) {
+						const j = Math.floor(Math.random() * (i + 1));
+						[items[i], items[j]] = [items[j], items[i]];
+					}
+					items.forEach((item) => grid.appendChild(item));
+				}
+			</script>
 
-			<div class="friends-wall" data-friends-wall>
-				<!-- 友链：宽屏铺满左半边，塞不下的堆到右下方 -->
-				<ul class="friends-grid" data-fw-left>
-					{friends.map((f) => (
-						<li>
-							<FriendCard {...f} />
-						</li>
-					))}
-				</ul>
-
-				<!-- 右半边：正文 -->
-				<div class="fw-right">
-					<div class="friend-info" data-fw-info>
-						<section class="glass-card apply-card">
-							<div class="glass-head">
-								<h2>申请须知及条件</h2>
-								<span class="meta">Conditions</span>
-							</div>
-							<div class="glass-body">
-								<ol>
-									<li>建议您先行主动添加我的友链。如您在我添加友链<strong>半个自然月</strong>后仍然未添加我的友链，我将会<strong>进行回撤</strong>。</li>
-									<li>先行添加我的友链<strong>不意味着我一定会添加</strong>您的友链。</li>
-									<li><strong>优先处理 GitHub 直接发布的友链申请 Issue</strong>，评论区不常看。</li>
-									<li>您的站点应该能够在<strong>提供服务的地区稳定访问</strong>。</li>
-									<li>我站将不定时清理<strong>不可达或质量低下</strong>的网站，恕不另行通知。</li>
-									<li>不接受<strong>纯 AI slop 的低质量卡顿网站</strong>。</li>
-								</ol>
-								<hr />
-								<ol>
-									<li>贵站不得有<strong>诱导性、侵入性内容及广告</strong>。</li>
-									<li>贵站若在特定地区提供访问，需要<strong>遵守相关法律法规</strong>。</li>
-									<li>贵站需要<strong>支持 HTTPS</strong>。</li>
-									<li>贵站使用域名<strong>不可为免费域名</strong>。</li>
-									<li>贵站若为博客性质站点，原创文章数量需要<strong>大于 10 篇</strong>且建立时间<strong>大于三个月</strong>。</li>
-									<li><strong>不接受奇奇怪怪的网站和营销号网站</strong>（如资源站、商务性质网站）。</li>
-									<li>原则上申请者须<strong>与我认识且有过交流</strong>，<i>至少不能是陌生人</i>。</li>
-								</ol>
-							</div>
-						</section>
-
-						<section class="glass-card method-card">
-							<div class="glass-head">
-								<h2>申请方式</h2>
-								<span class="meta">Methods</span>
-							</div>
-							<div class="glass-body">
-								<p>您可以通过以下任意一种方式与我交换友链：</p>
-								<ul>
-									<li><strong>通过 <a href="https://github.com/SALTWOOD/Blog">GitHub</a> 发起申请</strong>（推荐）</li>
-									<li><strong>在本页评论区留言</strong></li>
-								</ul>
-							</div>
-						</section>
-
-						<section class="glass-card info-card">
-							<div class="glass-head">
-								<h2>我的信息</h2>
-								<span class="meta">Info</span>
-							</div>
-							<pre><code>{'{'}
-	  "name": "盐林格勒 | Saltlingrad",
-	  "description": "卷土重来未可知",
-	  "url": "https://ski.ink",
-	  "avatar": "https://avatar.ski.ink",
-	  "owner": "SALTWOOD",
-	  "color": "#d9a441"
-	{'}'}</code></pre>
-						</section>
-
-						<div class="comments-panel veil-panel">
-							<Comments />
-						</div>
-					</div>
+			<section class="glass-card apply-card">
+				<div class="glass-head">
+					<h2>申请须知及条件</h2>
+					<span class="meta">Conditions</span>
 				</div>
+				<div class="glass-body">
+					<ol>
+						<li>建议您先行主动添加我的友链。如您在我添加友链<strong>半个自然月</strong>后仍然未添加我的友链，我将会<strong>进行回撤</strong>。</li>
+						<li>先行添加我的友链<strong>不意味着我一定会添加</strong>您的友链。</li>
+						<li><strong>优先处理 GitHub 直接发布的友链申请 Issue</strong>，评论区不常看。</li>
+						<li>您的站点应该能够在<strong>提供服务的地区稳定访问</strong>。</li>
+						<li>我站将不定时清理<strong>不可达或质量低下</strong>的网站，恕不另行通知。</li>
+						<li>不接受<strong>纯 AI slop 的低质量卡顿网站</strong>。</li>
+					</ol>
+					<hr />
+					<ol>
+						<li>贵站不得有<strong>诱导性、侵入性内容及广告</strong>。</li>
+						<li>贵站若在特定地区提供访问，需要<strong>遵守相关法律法规</strong>。</li>
+						<li>贵站需要<strong>支持 HTTPS</strong>。</li>
+						<li>贵站使用域名<strong>不可为免费域名</strong>。</li>
+						<li>贵站若为博客性质站点，原创文章数量需要<strong>大于 10 篇</strong>且建立时间<strong>大于三个月</strong>。</li>
+						<li><strong>不接受奇奇怪怪的网站和营销号网站</strong>（如资源站、商务性质网站）。</li>
+						<li>原则上申请者须<strong>与我认识且有过交流</strong>，<i>至少不能是陌生人</i>。</li>
+					</ol>
+				</div>
+			</section>
 
-				<!-- 左栏塞不下的友链：横着铺满下方整块区域 -->
-				<ul class="friends-grid fw-rest" data-fw-rest hidden></ul>
+			<section class="glass-card apply-card method-card">
+				<div class="glass-head">
+					<h2>申请方式</h2>
+					<span class="meta">Methods</span>
+				</div>
+				<div class="glass-body">
+					<p>您可以通过以下任意一种方式与我交换友链：</p>
+					<ul>
+						<li><strong>通过 <a href="https://github.com/SALTWOOD/Blog">GitHub</a> 发起申请</strong>（推荐）</li>
+						<li><strong>在本页评论区留言</strong></li>
+					</ul>
+				</div>
+			</section>
+
+			<section class="glass-card info-card">
+				<div class="glass-head">
+					<h2>我的信息</h2>
+					<span class="meta">Info</span>
+				</div>
+				<pre><code>{'{'}
+  "name": "盐林格勒 | Saltlingrad",
+  "description": "卷土重来未可知",
+  "url": "https://ski.ink",
+  "avatar": "https://avatar.ski.ink",
+  "owner": "SALTWOOD",
+  "color": "#d9a441"
+{'}'}</code></pre>
+			</section>
+
+			<div class="comments-panel veil-panel">
+				<Comments />
 			</div>
 		</main>
 		<Footer />
-
-		<script is:inline data-astro-rerun>
-			(() => {
-				const wall = document.querySelector('[data-friends-wall]');
-				const leftGrid = document.querySelector('[data-fw-left]');
-				const info = document.querySelector('[data-fw-info]');
-				const rest = document.querySelector('[data-fw-rest]');
-				if (!wall || !leftGrid || !info || !rest) return;
-
-				const WIDE = window.matchMedia('(min-width: 1060px)');
-				const cards = Array.from(leftGrid.children);
-
-				// 每次刷新随机打乱友链顺序
-				for (let i = cards.length - 1; i > 0; i--) {
-					const j = Math.floor(Math.random() * (i + 1));
-					const t = cards[i];
-					cards[i] = cards[j];
-					cards[j] = t;
-				}
-
-				const spread = () => {
-					if (!WIDE.matches) {
-						wall.removeAttribute('data-fw-split');
-						rest.replaceChildren();
-						rest.hidden = true;
-						cards.forEach((card) => leftGrid.appendChild(card));
-						return;
-					}
-
-					wall.setAttribute('data-fw-split', '');
-					rest.replaceChildren();
-					rest.hidden = true;
-
-					// 左栏从正文顶部往下铺，铺到正文底部就停，剩下的横着堆到下方整块区域
-					const limit = info.getBoundingClientRect().height;
-					let cut = cards.length;
-					leftGrid.replaceChildren();
-					for (let i = 0; i < cards.length; i++) {
-						leftGrid.appendChild(cards[i]);
-						if (leftGrid.getBoundingClientRect().height > limit + 0.5) {
-							cut = i;
-							break;
-						}
-					}
-
-					if (cut < cards.length) {
-						leftGrid.removeChild(cards[cut]);
-						for (let i = cut; i < cards.length; i++) rest.appendChild(cards[i]);
-						rest.hidden = false;
-					}
-				};
-
-				let lastWidth = 0;
-				let lastHeight = 0;
-				let raf = 0;
-
-				const relayout = () => {
-					raf = 0;
-					const width = window.innerWidth;
-					const height = info.getBoundingClientRect().height;
-					if (width !== lastWidth || Math.abs(height - lastHeight) > 4) {
-						spread();
-						lastWidth = window.innerWidth;
-						lastHeight = info.getBoundingClientRect().height;
-					}
-					document.documentElement.classList.add('fw-ready');
-				};
-
-				const schedule = () => {
-					if (raf) return;
-					raf = requestAnimationFrame(relayout);
-				};
-
-				relayout();
-				// 兜底：万一排布出错，也别把整面墙一直藏着
-				document.documentElement.classList.add('fw-ready');
-				window.addEventListener('resize', schedule, { passive: true });
-
-				// 评论组件是异步挂载的，正文高度会变；变了就重排
-				if ('ResizeObserver' in window) {
-					new ResizeObserver(schedule).observe(info);
-				}
-
-				document.fonts?.ready.then(schedule);
-				window.addEventListener('load', schedule, { once: true });
-			})();
-		</script>
 	</body>
 </html>
